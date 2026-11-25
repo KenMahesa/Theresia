@@ -1,1 +1,271 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catch the Coin</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #111827;
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #facc15;
+            margin-bottom: 10px;
+        }
+
+        .info {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 15px;
+            font-size: 18px;
+        }
+
+        canvas {
+            background: linear-gradient(#1e3a8a, #0f172a);
+            border: 3px solid #facc15;
+            border-radius: 10px;
+            max-width: 100%;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 12px 25px;
+            background: #facc15;
+            color: #111827;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #fde047;
+        }
+
+        p {
+            margin-top: 12px;
+            color: #cbd5e1;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🪙 Catch the Coin</h1>
+
+    <div class="info">
+        <div>Skor: <span id="score">0</span></div>
+        <div>Nyawa: <span id="lives">3</span></div>
+    </div>
+
+    <canvas id="game" width="400" height="500"></canvas>
+
+    <br>
+
+    <button onclick="startGame()">Mulai / Ulangi Game</button>
+
+    <p>Gunakan tombol ← dan → untuk bergerak</p>
+
+    <script>
+        const canvas = document.getElementById("game");
+        const ctx = canvas.getContext("2d");
+
+        const scoreText = document.getElementById("score");
+        const livesText = document.getElementById("lives");
+
+        let player;
+        let coins;
+        let score;
+        let lives;
+        let gameRunning = false;
+        let keys = {};
+
+        function startGame() {
+            player = {
+                x: 170,
+                y: 440,
+                width: 60,
+                height: 30,
+                speed: 6
+            };
+
+            coins = [];
+            score = 0;
+            lives = 3;
+            gameRunning = true;
+
+            scoreText.textContent = score;
+            livesText.textContent = lives;
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Mengontrol pemain
+        document.addEventListener("keydown", function(event) {
+            keys[event.key] = true;
+        });
+
+        document.addEventListener("keyup", function(event) {
+            keys[event.key] = false;
+        });
+
+        function movePlayer() {
+            if (keys["ArrowLeft"] || keys["a"]) {
+                player.x -= player.speed;
+            }
+
+            if (keys["ArrowRight"] || keys["d"]) {
+                player.x += player.speed;
+            }
+
+            // Membatasi pemain di dalam layar
+            if (player.x < 0) {
+                player.x = 0;
+            }
+
+            if (player.x + player.width > canvas.width) {
+                player.x = canvas.width - player.width;
+            }
+        }
+
+        // Membuat koin baru
+        function createCoin() {
+            coins.push({
+                x: Math.random() * (canvas.width - 25),
+                y: -20,
+                radius: 12,
+                speed: 2 + Math.random() * 3
+            });
+        }
+
+        function drawPlayer() {
+            ctx.fillStyle = "#38bdf8";
+            ctx.fillRect(
+                player.x,
+                player.y,
+                player.width,
+                player.height
+            );
+
+            ctx.fillStyle = "#0284c7";
+            ctx.fillRect(
+                player.x + 10,
+                player.y + 5,
+                player.width - 20,
+                10
+            );
+        }
+
+        function drawCoins() {
+            coins.forEach(coin => {
+                ctx.beginPath();
+                ctx.arc(
+                    coin.x,
+                    coin.y,
+                    coin.radius,
+                    0,
+                    Math.PI * 2
+                );
+
+                ctx.fillStyle = "#facc15";
+                ctx.fill();
+
+                ctx.strokeStyle = "#f59e0b";
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            });
+        }
+
+        function updateCoins() {
+            for (let i = coins.length - 1; i >= 0; i--) {
+                let coin = coins[i];
+
+                coin.y += coin.speed;
+
+                // Deteksi tabrakan dengan pemain
+                if (
+                    coin.x + coin.radius > player.x &&
+                    coin.x - coin.radius < player.x + player.width &&
+                    coin.y + coin.radius > player.y &&
+                    coin.y - coin.radius < player.y + player.height
+                ) {
+                    score += 10;
+                    scoreText.textContent = score;
+
+                    coins.splice(i, 1);
+                    continue;
+                }
+
+                // Koin terlewat
+                if (coin.y > canvas.height) {
+                    lives--;
+                    livesText.textContent = lives;
+
+                    coins.splice(i, 1);
+
+                    if (lives <= 0) {
+                        gameRunning = false;
+                    }
+                }
+            }
+        }
+
+        function gameLoop() {
+            if (!gameRunning) {
+                ctx.fillStyle = "white";
+                ctx.font = "30px Arial";
+                ctx.textAlign = "center";
+
+                ctx.fillText(
+                    "GAME OVER",
+                    canvas.width / 2,
+                    canvas.height / 2
+                );
+
+                ctx.font = "20px Arial";
+                ctx.fillText(
+                    "Skor: " + score,
+                    canvas.width / 2,
+                    canvas.height / 2 + 40
+                );
+
+                return;
+            }
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            movePlayer();
+
+            // Koin muncul secara acak
+            if (Math.random() < 0.025) {
+                createCoin();
+            }
+
+            updateCoins();
+
+            drawCoins();
+            drawPlayer();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        startGame();
+    </script>
+
+</body>
+</html>
+
