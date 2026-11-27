@@ -62,6 +62,7 @@
     <div class="info">
         <div>Skor: <span id="score">0</span></div>
         <div>Nyawa: <span id="lives">3</span></div>
+        <div>Level: <span id="level">1</span></div>
     </div>
 
     <canvas id="game" width="400" height="500"></canvas>
@@ -78,6 +79,7 @@
 
         const scoreText = document.getElementById("score");
         const livesText = document.getElementById("lives");
+        const levelText = document.getElementById("level");
 
         // =================================
         // GAMBAR KARAKTER
@@ -105,8 +107,12 @@
         let spawnTimer = 0;
         let nextSpawnDelay = 1000;
 
+        // Sistem tingkat kesulitan
+        let gameTime = 0;
+        let difficulty = 1;
+
         let lastTime = 0;
-        let animationId = null;
+        let animationId = null;    
 
         // =================================
         // MEMULAI GAME
@@ -140,6 +146,10 @@
             livesText.textContent = lives;
 
             animationId = requestAnimationFrame(gameLoop);
+            gameTime = 0;
+            difficulty = 1;
+
+            levelText.textContent = 1;
         }
 
         // =================================
@@ -156,10 +166,11 @@
                 x: 20 + Math.random() * (canvas.width - 40),
                 y: -20,
                 radius: 12,
-                speed: 150 + Math.random() * 100
+
+            // Kecepatan meningkat berdasarkan tingkat kesulitan
+                speed: (150 + Math.random() * 100) * difficulty
             });
         }
-
         // =================================
         // KONTROL PEMAIN
         // =================================
@@ -356,6 +367,11 @@
             );
 
             lastTime = timestamp;
+            // Menghitung waktu permainan
+            gameTime += deltaTime;
+
+            // Kesulitan meningkat setiap 10 detik
+            difficulty = 1 + Math.floor(gameTime / 10) * 0.2;
 
             ctx.clearRect(
                 0,
@@ -382,6 +398,8 @@
             drawPlayer();
 
             animationId = requestAnimationFrame(gameLoop);
+            levelText.textContent =
+            Math.floor(gameTime / 10) + 1;
         }
 
         // =================================
