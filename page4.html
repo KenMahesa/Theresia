@@ -441,6 +441,188 @@
                 canvas.width / 2,
                 310
             );
+            
+<!-- MOBILE GAME CONTROLS -->
+<style>
+    /* Tampilan game di HP */
+    @media (max-width: 600px) {
+        body {
+            padding: 8px;
+            overflow-x: hidden;
+        }
+
+        canvas {
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            touch-action: none;
+        }
+
+        .info {
+            gap: 12px;
+            font-size: 14px;
+        }
+    }
+
+    /* Area tombol mobile */
+    #mobileControls {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 25px;
+        margin: 15px auto;
+        width: 100%;
+        max-width: 400px;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: none;
+    }
+
+    /* Tombol kiri dan kanan */
+    .mobileButton {
+        width: 120px;
+        height: 65px;
+
+        background: #334155;
+        color: white;
+
+        border: 3px solid #facc15;
+        border-radius: 15px;
+
+        font-size: 30px;
+        font-weight: bold;
+
+        cursor: pointer;
+
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: none;
+    }
+
+    /* Efek tombol saat ditekan */
+    .mobileButton:active {
+        background: #facc15;
+        color: #111827;
+        transform: scale(0.95);
+    }
+
+    /* Ukuran tombol di layar kecil */
+    @media (max-width: 400px) {
+        .mobileButton {
+            width: 100px;
+            height: 60px;
+        }
+    }
+</style>
+
+<!-- Tombol kontrol -->
+<div id="mobileControls">
+    <button class="mobileButton" id="mobileLeft">
+        ◀
+    </button>
+
+    <button class="mobileButton" id="mobileRight">
+        ▶
+    </button>
+</div>
+
+<script>
+(function() {
+    // Mengambil tombol kontrol
+    const leftButton = document.getElementById("mobileLeft");
+    const rightButton = document.getElementById("mobileRight");
+
+    // Mengambil canvas game
+    const gameCanvas = document.getElementById("game");
+
+    // Jika elemen game tidak ditemukan, hentikan
+    if (!leftButton || !rightButton || !gameCanvas) {
+        return;
+    }
+
+    // Menghubungkan tombol dengan sistem keyboard game
+    function pressLeft(event) {
+        event.preventDefault();
+
+        if (typeof keys !== "undefined") {
+            keys["arrowleft"] = true;
+        }
+    }
+
+    function pressRight(event) {
+        event.preventDefault();
+
+        if (typeof keys !== "undefined") {
+            keys["arrowright"] = true;
+        }
+    }
+
+    // Melepaskan tombol
+    function releaseLeft() {
+        if (typeof keys !== "undefined") {
+            keys["arrowleft"] = false;
+        }
+    }
+
+    function releaseRight() {
+        if (typeof keys !== "undefined") {
+            keys["arrowright"] = false;
+        }
+    }
+
+    // Tombol kiri
+    leftButton.addEventListener("pointerdown", function(event) {
+        pressLeft(event);
+
+        if (leftButton.setPointerCapture) {
+            leftButton.setPointerCapture(event.pointerId);
+        }
+    });
+
+    leftButton.addEventListener("pointerup", releaseLeft);
+    leftButton.addEventListener("pointercancel", releaseLeft);
+    leftButton.addEventListener("lostpointercapture", releaseLeft);
+
+    // Tombol kanan
+    rightButton.addEventListener("pointerdown", function(event) {
+        pressRight(event);
+
+        if (rightButton.setPointerCapture) {
+            rightButton.setPointerCapture(event.pointerId);
+        }
+    });
+
+    rightButton.addEventListener("pointerup", releaseRight);
+    rightButton.addEventListener("pointercancel", releaseRight);
+    rightButton.addEventListener("lostpointercapture", releaseRight);
+
+    // Mencegah gerakan halaman saat bermain
+    gameCanvas.addEventListener("touchstart", function(event) {
+        event.preventDefault();
+    }, { passive: false });
+
+    gameCanvas.addEventListener("touchmove", function(event) {
+        event.preventDefault();
+    }, { passive: false });
+
+    // Jika jari dilepas di luar tombol
+    window.addEventListener("blur", function() {
+        releaseLeft();
+        releaseRight();
+    });
+
+    // Jika layar berubah ukuran
+    window.addEventListener("resize", function() {
+        gameCanvas.style.maxWidth = "100%";
+    });
+
+})();
+</script>
+</body>
+</html>
+
         }
 
         startGame();
